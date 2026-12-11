@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Low-Poly Highway</title>
+  <meta name="description" content="A tiny low-poly 2D highway driving game. Weave through traffic, score near misses.">
+  <link rel="icon" href="assets/models/car.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="wrap">
+    <canvas id="game" aria-label="Low-poly highway game"></canvas>
+    <button id="mute" title="Toggle sound (M)">🔊</button>
+
+    <div id="menu" class="overlay">
+      <div class="panel">
+        <h1>LOW-POLY<br><span>HIGHWAY</span></h1>
+        <p class="tag">Weave through traffic. Squeeze past cars for near-miss bonuses.</p>
+        <div id="swatches" class="swatches"></div>
+        <button id="startBtn" class="btn">Drive</button>
+        <p class="keys"><b>← →</b> / <b>A D</b> steer &nbsp; <b>↑</b> / <b>W</b> gas &nbsp; <b>↓</b> / <b>S</b> brake<br><b>P</b> pause &nbsp; <b>M</b> sound</p>
+      </div>
+    </div>
+
+    <div id="over" class="overlay hidden">
+      <div class="panel">
+        <h2>CRASHED!</h2>
+        <div class="stats">
+          <div><small>SCORE</small><strong id="finalScore">0</strong></div>
+          <div><small>BEST</small><strong id="bestScore">0</strong></div>
+        </div>
+        <button id="againBtn" class="btn">Drive again</button>
+        <p class="keys">or press <b>Space</b></p>
+      </div>
+    </div>
+
+    <div id="touch">
+      <div class="pad">
+        <button data-k="left">◀</button>
+        <button data-k="right">▶</button>
+      </div>
+      <div class="pad">
+        <button data-k="up">▲</button>
+        <button data-k="down">▼</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/models.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
