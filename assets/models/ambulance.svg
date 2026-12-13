@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 164 320" width="164" height="320">
+  <title>ambulance (top-down, front is up)</title>
+  <g>
+    <polygon points="8.04,44.5 19.82,44.5 19.82,95.5 8.04,95.5" fill="rgb(21,24,29)" stroke="rgb(21,24,29)" stroke-width="0.6"/>
+    <polygon points="155.96,44.5 144.18,44.5 144.18,95.5 155.96,95.5" fill="rgb(21,24,29)" stroke="rgb(21,24,29)" stroke-width="0.6"/>
+    <polygon points="8.04,217 19.82,217 19.82,268 8.04,268" fill="rgb(21,24,29)" stroke="rgb(21,24,29)" stroke-width="0.6"/>
+    <polygon points="155.96,217 144.18,217 144.18,268 155.96,268" fill="rgb(21,24,29)" stroke="rgb(21,24,29)" stroke-width="0.6"/>
+    <polygon points="16.55,55 36.18,10 127.82,10 147.45,55 147.45,280 131.09,310 32.91,310 16.55,280" fill="rgb(244,246,248)" stroke="rgb(244,246,248)" stroke-width="0.6"/>
+    <polygon points="16.55,55 36.18,10 82,10 82,77.5" fill="rgb(255,255,255)" stroke="rgb(255,255,255)" stroke-width="0.6"/>
+    <polygon points="82,10 127.82,10 147.45,55 82,77.5" fill="rgb(215,216,218)" stroke="rgb(215,216,218)" stroke-width="0.6"/>
+    <polygon points="29.64,85 134.36,85 127.82,130 36.18,130" fill="rgb(65,87,109)" stroke="rgb(65,87,109)" stroke-width="0.6"/>
+    <polygon points="29.64,130 82,130 82,227.5 29.64,227.5" fill="rgb(255,255,255)" stroke="rgb(255,255,255)" stroke-width="0.6"/>
+    <polygon points="82,130 134.36,130 134.36,227.5 82,227.5" fill="rgb(230,230,230)" stroke="rgb(230,230,230)" stroke-width="0.6"/>
+    <polygon points="32.91,227.5 131.09,227.5 137.64,265 26.36,265" fill="rgb(43,58,74)" stroke="rgb(43,58,74)" stroke-width="0.6"/>
+    <polygon points="26.36,265 137.64,265 131.09,310 32.91,310" fill="rgb(200,202,203)" stroke="rgb(200,202,203)" stroke-width="0.6"/>
+    <polygon points="21.78,16 46,13 46,31 21.78,34" fill="rgb(255,233,160)" stroke="rgb(255,233,160)" stroke-width="0.6"/>
+    <polygon points="142.22,16 118,13 118,31 142.22,34" fill="rgb(255,233,160)" stroke="rgb(255,233,160)" stroke-width="0.6"/>
+    <polygon points="21.78,302.5 49.27,299.5 49.27,287.5 21.78,287.5" fill="rgb(255,59,59)" stroke="rgb(255,59,59)" stroke-width="0.6"/>
+    <polygon points="142.22,302.5 114.73,299.5 114.73,287.5 142.22,287.5" fill="rgb(255,59,59)" stroke="rgb(255,59,59)" stroke-width="0.6"/>
+    <polygon points="16.55,253 147.45,253 147.45,280 16.55,280" fill="rgb(216,59,59)" stroke="rgb(216,59,59)" stroke-width="0.6"/>
+    <polygon points="72.84,152.5 91.16,152.5 91.16,220 72.84,220" fill="rgb(47,127,214)" stroke="rgb(47,127,214)" stroke-width="0.6"/>
+    <polygon points="55.82,175 108.18,175 108.18,196 55.82,196" fill="rgb(47,127,214)" stroke="rgb(47,127,214)" stroke-width="0.6"/>
+    <polygon points="29.64,103 78.73,103 78.73,124 29.64,124" fill="rgb(255,43,43)" stroke="rgb(255,43,43)" stroke-width="0.6"/>
+    <polygon points="85.27,103 134.36,103 134.36,124 85.27,124" fill="rgb(59,107,255)" stroke="rgb(59,107,255)" stroke-width="0.6"/>
+  </g>
+</svg>

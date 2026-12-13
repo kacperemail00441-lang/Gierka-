@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 416" width="176" height="416">
+  <title>truck (top-down, front is up)</title>
+  <g>
+    <polygon points="7.87,29.8 20.64,29.8 20.64,69.4 7.87,69.4" fill="rgb(21,24,29)" stroke="rgb(21,24,29)" stroke-width="0.6"/>
+    <polygon points="168.13,29.8 155.36,29.8 155.36,69.4 168.13,69.4" fill="rgb(21,24,29)" stroke="rgb(21,24,29)" stroke-width="0.6"/>
+    <polygon points="7.87,237.7 20.64,237.7 20.64,277.3 7.87,277.3" fill="rgb(21,24,29)" stroke="rgb(21,24,29)" stroke-width="0.6"/>
+    <polygon points="168.13,237.7 155.36,237.7 155.36,277.3 168.13,277.3" fill="rgb(21,24,29)" stroke="rgb(21,24,29)" stroke-width="0.6"/>
+    <polygon points="7.87,336.7 20.64,336.7 20.64,376.3 7.87,376.3" fill="rgb(21,24,29)" stroke="rgb(21,24,29)" stroke-width="0.6"/>
+    <polygon points="168.13,336.7 155.36,336.7 155.36,376.3 168.13,376.3" fill="rgb(21,24,29)" stroke="rgb(21,24,29)" stroke-width="0.6"/>
+    <polygon points="17.09,10 158.91,10 158.91,109 17.09,109" fill="rgb(233,237,242)" stroke="rgb(233,237,242)" stroke-width="0.6"/>
+    <polygon points="17.09,10 88,10 88,69.4 17.09,69.4" fill="rgb(245,249,254)" stroke="rgb(245,249,254)" stroke-width="0.6"/>
+    <polygon points="88,10 158.91,10 158.91,69.4 88,69.4" fill="rgb(198,201,206)" stroke="rgb(198,201,206)" stroke-width="0.6"/>
+    <polygon points="27.73,49.6 148.27,49.6 144.73,89.2 31.27,89.2" fill="rgb(65,87,109)" stroke="rgb(65,87,109)" stroke-width="0.6"/>
+    <polygon points="17.09,118.9 88,118.9 88,406 17.09,406" fill="rgb(38,221,105)" stroke="rgb(38,221,105)" stroke-width="0.6"/>
+    <polygon points="88,118.9 158.91,118.9 158.91,406 88,406" fill="rgb(29,169,81)" stroke="rgb(29,169,81)" stroke-width="0.6"/>
+    <polygon points="83.75,118.9 92.25,118.9 92.25,406 83.75,406" fill="rgb(46,255,127)" stroke="rgb(46,255,127)" stroke-width="0.6"/>
+    <polygon points="17.09,118.9 158.91,118.9 158.91,132.76 17.09,132.76" fill="rgb(22,128,61)" stroke="rgb(22,128,61)" stroke-width="0.6"/>
+    <polygon points="22.76,13.96 49,10 49,33.76 22.76,37.72" fill="rgb(255,233,160)" stroke="rgb(255,233,160)" stroke-width="0.6"/>
+    <polygon points="153.24,13.96 127,10 127,33.76 153.24,37.72" fill="rgb(255,233,160)" stroke="rgb(255,233,160)" stroke-width="0.6"/>
+    <polygon points="22.76,400.06 52.55,396.1 52.55,380.26 22.76,380.26" fill="rgb(255,59,59)" stroke="rgb(255,59,59)" stroke-width="0.6"/>
+    <polygon points="153.24,400.06 123.45,396.1 123.45,380.26 153.24,380.26" fill="rgb(255,59,59)" stroke="rgb(255,59,59)" stroke-width="0.6"/>
+  </g>
+</svg>

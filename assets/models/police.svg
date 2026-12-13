@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 152 272" width="152" height="272">
+  <title>police (top-down, front is up)</title>
+  <g>
+    <polygon points="8.2,38.98 19,38.98 19,81.82 8.2,81.82" fill="rgb(21,24,29)" stroke="rgb(21,24,29)" stroke-width="0.6"/>
+    <polygon points="143.8,38.98 133,38.98 133,81.82 143.8,81.82" fill="rgb(21,24,29)" stroke="rgb(21,24,29)" stroke-width="0.6"/>
+    <polygon points="8.2,183.88 19,183.88 19,226.72 8.2,226.72" fill="rgb(21,24,29)" stroke="rgb(21,24,29)" stroke-width="0.6"/>
+    <polygon points="143.8,183.88 133,183.88 133,226.72 143.8,226.72" fill="rgb(21,24,29)" stroke="rgb(21,24,29)" stroke-width="0.6"/>
+    <polygon points="16,47.8 34,10 118,10 136,47.8 136,236.8 121,262 31,262 16,236.8" fill="rgb(29,32,38)" stroke="rgb(29,32,38)" stroke-width="0.6"/>
+    <polygon points="16,47.8 34,10 76,10 76,66.7" fill="rgb(32,36,43)" stroke="rgb(32,36,43)" stroke-width="0.6"/>
+    <polygon points="76,10 118,10 136,47.8 76,66.7" fill="rgb(26,28,33)" stroke="rgb(26,28,33)" stroke-width="0.6"/>
+    <polygon points="28,73 124,73 118,110.8 34,110.8" fill="rgb(65,87,109)" stroke="rgb(65,87,109)" stroke-width="0.6"/>
+    <polygon points="28,110.8 76,110.8 76,192.7 28,192.7" fill="rgb(242,244,247)" stroke="rgb(242,244,247)" stroke-width="0.6"/>
+    <polygon points="76,110.8 124,110.8 124,192.7 76,192.7" fill="rgb(208,210,212)" stroke="rgb(208,210,212)" stroke-width="0.6"/>
+    <polygon points="31,192.7 121,192.7 127,224.2 25,224.2" fill="rgb(43,58,74)" stroke="rgb(43,58,74)" stroke-width="0.6"/>
+    <polygon points="25,224.2 127,224.2 121,262 31,262" fill="rgb(24,26,31)" stroke="rgb(24,26,31)" stroke-width="0.6"/>
+    <polygon points="20.8,15.04 43,12.52 43,27.64 20.8,30.16" fill="rgb(255,233,160)" stroke="rgb(255,233,160)" stroke-width="0.6"/>
+    <polygon points="131.2,15.04 109,12.52 109,27.64 131.2,30.16" fill="rgb(255,233,160)" stroke="rgb(255,233,160)" stroke-width="0.6"/>
+    <polygon points="20.8,255.7 46,253.18 46,243.1 20.8,243.1" fill="rgb(255,59,59)" stroke="rgb(255,59,59)" stroke-width="0.6"/>
+    <polygon points="131.2,255.7 106,253.18 106,243.1 131.2,243.1" fill="rgb(255,59,59)" stroke="rgb(255,59,59)" stroke-width="0.6"/>
+    <polygon points="40,120.88 74.8,120.88 74.8,143.56 40,143.56" fill="rgb(255,43,43)" stroke="rgb(255,43,43)" stroke-width="0.6"/>
+    <polygon points="77.2,120.88 112,120.88 112,143.56 77.2,143.56" fill="rgb(26,42,102)" stroke="rgb(26,42,102)" stroke-width="0.6"/>
+  </g>
+</svg>
