@@ -8,7 +8,10 @@ const Account = (() => {
     taken: 'That nickname is already taken.', invalid: 'Use 3-16 characters: letters, numbers, spaces and _ . -',
     network: "Can't reach the server. Check your connection and try again.", server: 'The server had a problem. Try again in a moment.',
     badcode: "That code wasn't found. Check it and try again.",
+    nosetup: 'The server database is not set up yet (run backend/supabase.sql in Supabase).',
+    badkey: 'The server rejected the game key (check url and key in js/config.js).',
   };
+  const errText = e => (MSG[e] || MSG.server) + (Net.lastError && e !== 'invalid' && e !== 'taken' && e !== 'badcode' ? ' [' + Net.lastError + ']' : '');
 
   // ---------- loading screen ----------
   function prog(f, msg) { $('lFill').style.width = Math.round(f * 100) + '%'; if (msg) $('lMsg').textContent = msg; }
@@ -53,14 +56,14 @@ const Account = (() => {
   }
   function openAccount(online = true) {
     api.show('account'); setTab('new'); $('aNick').value = ''; $('aCode').value = '';
-    $('aNet').textContent = Net.mode === 'local' ? 'Demo mode: no online server is set up yet, so accounts and the leaderboard only exist in this browser.' : (online ? '' : "Can't reach the server right now.");
+    $('aNet').textContent = Net.mode === 'local' ? 'Demo mode: no online server is set up yet, so accounts and the leaderboard only exist in this browser.' : (online ? '' : "Can't reach the server right now." + (Net.lastError ? ' [' + Net.lastError + ']' : ''));
   }
   async function create() {
     if (busy) return; const nick = $('aNick').value.trim().replace(/\s+/g, ' '), err = $('aErr');
     if (!Net.NICK_RE.test(nick)) { err.textContent = MSG.invalid; return; }
     busy = true; $('aCreate').disabled = true; err.textContent = 'Creating...';
     const r = await Net.createAccount(nick); busy = false; $('aCreate').disabled = false;
-    if (!r.ok) { err.textContent = MSG[r.error] || MSG.server; return; }
+    if (!r.ok) { err.textContent = errText(r.error); return; }
     err.textContent = ''; Net.setSession({ nick: r.nick, code: r.code }); user = { nick: r.nick, code: r.code, online: true }; guest = false;
     await Net.saveProfile(r.code, api.getProfile()); lastPushed = JSON.stringify(api.getProfile());      // a brand new account keeps the progress you already have
     $('cNick').textContent = r.nick; $('cCode').textContent = r.code; $('cOk').checked = false; $('cGo').disabled = true; api.show('codeBox');
@@ -70,7 +73,7 @@ const Account = (() => {
     if (code.length !== 16) { err.textContent = 'The code has 16 characters (XXXX-XXXX-XXXX-XXXX).'; return; }
     busy = true; $('aLogin').disabled = true; err.textContent = 'Logging in...';
     const r = await Net.login(code); busy = false; $('aLogin').disabled = false;
-    if (!r.ok) { err.textContent = MSG[r.error] || MSG.server; return; }
+    if (!r.ok) { err.textContent = errText(r.error); return; }
     const pretty = code.match(/.{4}/g).join('-'); Net.setSession({ nick: r.nick, code: pretty }); user = { nick: r.nick, code: pretty, online: true }; guest = false;
     applyLogin(r, false); renderAcct(); api.show('menu');
   }
@@ -117,7 +120,7 @@ const Account = (() => {
     $('bMode').textContent = Net.mode === 'local' ? 'Demo mode: only players on this browser appear here.' : '';
     msg('Loading...');
     const my = ++reqId, r = await Net.leaderboard(boardKind, 50); if (my !== reqId) return; box.textContent = '';
-    if (!r.ok) { msg(MSG[r.error] || MSG.server); return; }
+    if (!r.ok) { msg(errText(r.error)); return; }
     if (!r.rows.length) { msg('No scores yet - be the first!'); return; }
     r.rows.forEach(row => {
       const d = document.createElement('div'), me = user && user.nick.toLowerCase() === String(row.nick).toLowerCase(); d.className = 'row' + (me ? ' me' : '');

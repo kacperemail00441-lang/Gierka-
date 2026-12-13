@@ -121,3 +121,6 @@ end $$;
 revoke all on function public._hash_code(text) from public, anon, authenticated;
 grant execute on function public.create_account(text), public.login(text), public.save_profile(text, jsonb),
   public.submit_run(text, int, int, text, int), public.leaderboard(text, int) to anon, authenticated;
+
+-- make the API see the new functions straight away
+notify pgrst, 'reload schema';

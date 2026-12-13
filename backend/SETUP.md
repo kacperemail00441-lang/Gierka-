@@ -8,7 +8,9 @@ Until you do this, the game runs in **demo mode**: accounts and the leaderboard 
 ## Steps
 1. Create a free project at supabase.com (pick any region near your players).
 2. Open **SQL Editor -> New query**, paste the whole of [`backend/supabase.sql`](supabase.sql) and press **Run**.
-3. Open **Project Settings -> API** and copy the **Project URL** and the **anon public** key.
+3. Open **Project Settings -> API Keys** (or **Data API**) and copy the **Project URL** and the public key:
+   either the new **publishable** key (`sb_publishable_...`) or the legacy **anon public** key (`eyJ...`). Both work.
+   Never use the **secret** / `service_role` key here.
 4. Paste both into [`js/config.js`](../js/config.js):
    ```js
    window.LPH_CONFIG = { url: 'https://xxxx.supabase.co', key: 'eyJ...anon key...' };
