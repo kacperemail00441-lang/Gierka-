@@ -167,6 +167,146 @@ const World = (() => {
     scene.add(g); return g;
   }
 
+  // ----- roadside structures: houses, apartment blocks, offices, warehouses, factory, gas station, billboards, pylons, turbines, silos, overpass -----
+  let ST = null;
+  function facadeTex(cols, rows, wall, win, litP, seed) {
+    const W = cols * 16, H = rows * 16, mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+    const a = mk(), b = mk(), x = a.getContext('2d'), e = b.getContext('2d'), rr = rngFor(seed);
+    x.fillStyle = wall; x.fillRect(0, 0, W, H); e.fillStyle = '#000'; e.fillRect(0, 0, W, H);
+    for (let cI = 0; cI < cols; cI++) for (let rI = 0; rI < rows; rI++) {
+      const lit = rr() < litP; x.fillStyle = lit ? '#ffe9a8' : win; x.fillRect(cI * 16 + 3, rI * 16 + 4, 10, 8);
+      if (lit) { e.fillStyle = '#ffd37a'; e.fillRect(cI * 16 + 3, rI * 16 + 4, 10, 8); }
+    }
+    const t = c => { const tx = new THREE.CanvasTexture(c); tx.magFilter = THREE.NearestFilter; tx.anisotropy = 4; return tx; };
+    return { map: t(a), emi: t(b) };
+  }
+  function adTex(txt, bg, fg, sub) {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 192; const x = c.getContext('2d');
+    x.fillStyle = bg; x.fillRect(0, 0, 512, 192); x.fillStyle = 'rgba(255,255,255,.18)'; x.beginPath(); x.moveTo(0, 192); x.lineTo(150, 0); x.lineTo(260, 0); x.lineTo(110, 192); x.fill();
+    x.fillStyle = fg; x.font = '900 74px Arial Black, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, 256, 88);
+    x.font = 'bold 30px Arial, sans-serif'; x.fillText(sub, 256, 152); const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return new THREE.MeshBasicMaterial({ map: t });
+  }
+  function gableGeo(w, h, d) {   // triangular prism, ridge along z
+    const hw = w / 2, hd = d / 2, v = [-hw, 0, -hd, hw, 0, -hd, 0, h, -hd, -hw, 0, hd, hw, 0, hd, 0, h, hd];
+    const idx = [0, 2, 1, 3, 4, 5, 0, 3, 5, 0, 5, 2, 1, 2, 5, 1, 5, 4, 0, 1, 4, 0, 4, 3];
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+  }
+  function initStruct() {
+    const std = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, flatShading: true, roughness: 0.9 }, o));
+    ST = { facades: [], mats: {}, geo: {} };
+    const defs = [   // name, cols, rows, wall, window, lit probability, size
+      ['apt', 5, 8, '#c9b49a', '#33465c', 0.35, [14, 24, 12]], ['apt2', 6, 9, '#a96f5a', '#2e3e52', 0.3, [16, 28, 13]],
+      ['tower', 4, 18, '#5b7fa6', '#223a55', 0.4, [10, 52, 10]], ['tower2', 5, 14, '#9aa5b3', '#2a3a4d', 0.4, [12, 40, 12]],
+      ['office', 8, 5, '#b9c0c9', '#2b3a4a', 0.3, [26, 16, 14]], ['ware', 12, 2, '#d8dde3', '#6b7684', 0.0, [32, 8, 16]], ['shop', 4, 2, '#e9e1cf', '#34495e', 0.4, [9, 4, 7]],
+    ];
+    defs.forEach(([n, c, r, wall, win, lp, sz], i) => {
+      const f = facadeTex(c, r, wall, win, lp, 100 + i);
+      const mat = new THREE.MeshStandardMaterial({ map: f.map, emissiveMap: f.emi, emissive: 0xffe0a0, emissiveIntensity: 0, flatShading: true, roughness: 0.85 });
+      ST.facades.push(mat); ST.mats[n] = mat; ST.geo[n] = new THREE.BoxGeometry(sz[0], sz[1], sz[2]); ST.geo[n].userData = { sz };
+    });
+    ST.walls = [0xf1e6d0, 0xe8d3b9, 0xcfe0e8, 0xe7c9c0, 0xd9e2c8].map(c => std(c));
+    ST.roofs = [std(0xa0432f), std(0x6b7280), std(0x4f6d4a)];
+    ST.houseBox = new THREE.BoxGeometry(8, 4.2, 7); ST.gable = gableGeo(9, 3, 7.6); ST.door = new THREE.BoxGeometry(1.1, 2.1, 0.2); ST.win = new THREE.BoxGeometry(1.2, 1.1, 0.2);
+    ST.m = { dark: std(0x2b3038), win: std(0x3a5068), concrete: std(0xb9bec6), conc2: std(0x8f969f), metal: std(0x8e98a6, { metalness: 0.2 }), white: std(0xf4f6f8), red: std(0xd9382c), pole: std(0x9aa3ae), roofflat: std(0x585f69), stripeR: std(0xe5483d), stripeW: std(0xf2f2f2), blade: std(0xeef1f4), grass: std(0x7da85a), sign: new THREE.MeshBasicMaterial({ color: 0xffd23f }), canopy: std(0xe8ecef), fence: std(0x6b727c) };
+    ST.ads = [adTex('SUNNY BAY', '#1f8fd1', '#fff', 'VISIT THE COAST'), adTex('FUEL UP', '#d9382c', '#fff', 'OPEN 24 HOURS'), adTex('MEGAMART', '#2f9e44', '#fff', 'LOW PRICES EVERY DAY'), adTex('PIXEL PHONE', '#4c3bcf', '#ffd23f', 'THE NEW 9 IS HERE'), adTex('ROAD CAFE', '#8a5a2b', '#fff3d6', 'NEXT EXIT')];
+    ST.g = { cyl: new THREE.CylinderGeometry(1, 1, 1, 10), cone: new THREE.ConeGeometry(1, 1, 10), box: new THREE.BoxGeometry(1, 1, 1), pyr: new THREE.ConeGeometry(1, 1, 4, 1, true) };
+    ST.g.pyr.rotateY(Math.PI / 4);
+  }
+  const stMesh = (deco, geo, mat, x, y, z, sx = 1, sy = 1, sz = 1, ry = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.rotation.y = ry; deco.add(m); return m; };
+
+  function buildStructure(deco, u, type, x, y, z, side, r) {
+    const g = ST.g, m = ST.m, face = -side;   // face = direction towards the road
+    const box = (mat, w, h, d, px, py, pz, ry = 0) => stMesh(deco, g.box, mat, x + px, y + py, z + pz, w, h, d, ry);
+    const found = (w, d, h = 1) => box(m.conc2, w + 1, h + 4, d + 1, 0, -2 + h / 2, 0);
+    switch (type) {
+      case 'apt': case 'apt2': case 'tower': case 'tower2': case 'office': case 'ware': {
+        const sz = ST.geo[type].userData.sz, hs = type === 'ware' ? 1 : 0.85 + r() * 0.35, h = sz[1] * hs;
+        found(sz[0], sz[2]); const b = stMesh(deco, ST.geo[type], ST.mats[type], x, y + h / 2, z, 1, hs, 1, type === 'ware' ? Math.PI / 2 : 0); b.rotation.y = type === 'ware' ? Math.PI / 2 : 0;
+        const rw = type === 'ware' ? sz[2] : sz[0], rd = type === 'ware' ? sz[0] : sz[2];
+        box(m.roofflat, rw + 0.6, 0.5, rd + 0.6, 0, h + 0.2, 0); box(m.dark, 2.2, 1.4, 2.2, rw * 0.15, h + 1.1, 0);
+        if (type === 'tower' || type === 'tower2') { box(m.metal, 0.3, 7, 0.3, 0, h + 4, 0); box(m.red, 0.5, 0.5, 0.5, 0, h + 7.5, 0); }
+        if (type === 'ware') { for (let i = 0; i < 3; i++) box(m.dark, 4, 4.2, 0.3, -9 + i * 9, 2.1, -rw / 2 + 0.2 + 0 + (side > 0 ? -0.0 : 0.0)); }
+        break;
+      }
+      case 'house': {
+        for (let i = 0; i < 3; i++) {
+          const hx = (i - 1) * 13 * 0.9, hz = (i % 2) * 6 - 3, wall = ST.walls[Math.floor(r() * ST.walls.length)], roof = ST.roofs[Math.floor(r() * ST.roofs.length)];
+          stMesh(deco, ST.houseBox, wall, x + hx, y + 2.1, z + hz); stMesh(deco, ST.gable, roof, x + hx, y + 4.2, z + hz, 1, 1, 1, i % 2 ? 0 : 0);
+          stMesh(deco, ST.door, m.dark, x + hx + face * 4.0 * 0 + 0, y + 1.05, z + hz + 3.55); stMesh(deco, ST.win, m.win, x + hx - 2.4, y + 2.4, z + hz + 3.55); stMesh(deco, ST.win, m.win, x + hx + 2.4, y + 2.4, z + hz + 3.55);
+          stMesh(deco, g.box, m.conc2, x + hx, y - 1.5, z + hz, 9, 4, 8);
+        }
+        box(m.grass, 44, 0.3, 24, 0, 0.05, 0); break;
+      }
+      case 'gas': {
+        found(16, 10); box(m.canopy, 15, 0.7, 9, 0, 5.4, 0); box(m.red, 15.1, 0.5, 9.1, 0, 5.0, 0); box(m.white, 15.1, 0.2, 9.1, 0, 5.75, 0);
+        [-6, 6].forEach(px => [-3, 3].forEach(pz => box(m.metal, 0.5, 5.2, 0.5, px, 2.6, pz)));
+        [-3.5, 3.5].forEach(px => [-1.6, 1.6].forEach(pz => { box(m.red, 0.8, 1.7, 0.6, px, 0.9, pz); box(m.dark, 0.6, 0.5, 0.62, px, 1.4, pz); }));
+        box(m.conc2, 15, 0.15, 9, 0, 0.05, 0);
+        stMesh(deco, ST.geo.shop, ST.mats.shop, x - face * 12, y + 2, z - 1, 1.1, 1, 1.15); box(m.red, 10.5, 0.5, 8.6, -face * 12, 4.3, -1);
+        box(m.pole, 0.5, 11, 0.5, face * 10, 5.5, 8); box(m.sign, 3.4, 2.4, 0.4, face * 10, 11, 8); box(m.red, 3.6, 0.6, 0.5, face * 10, 12.4, 8); break;
+      }
+      case 'billboard': {
+        box(m.pole, 0.5, 9, 0.5, -3.5, 4.5, 0); box(m.pole, 0.5, 9, 0.5, 3.5, 4.5, 0); box(m.dark, 13, 5.6, 0.4, 0, 10.2, -0.3);
+        const ad = new THREE.Mesh(new THREE.PlaneGeometry(12.4, 4.9), ST.ads[Math.floor(r() * ST.ads.length)]); ad.position.set(x, y + 10.2, z - 0.05); deco.add(ad); box(m.metal, 13.2, 0.3, 0.9, 0, 13.2, 0);
+        deco.children[deco.children.length - 1].rotation.y = 0; ad.rotation.y = 0; break;
+      }
+      case 'pylon': {
+        stMesh(deco, g.pyr, m.pole, x, y + 14, z, 3.4, 28, 3.4); box(m.pole, 14, 0.5, 0.5, 0, 24, 0); box(m.pole, 10, 0.5, 0.5, 0, 19.5, 0);
+        [-6.5, 0, 6.5].forEach(px => box(m.white, 0.4, 1.6, 0.4, px, 23, 0)); break;
+      }
+      case 'turbine': {
+        const h = 48; stMesh(deco, g.cyl, m.blade, x, y + h / 2, z, 1.3, h, 1.3); box(m.blade, 2.4, 2.4, 6, 0, h, 0.4);
+        const rotor = new THREE.Group(); rotor.position.set(x, y + h, z + 3.6); deco.add(rotor);
+        for (let i = 0; i < 3; i++) { const bl = new THREE.Mesh(g.box, m.blade); bl.scale.set(1.4, 26, 0.35); bl.position.set(0, 13 * Math.cos(i * 2.094) , 0); const pv = new THREE.Group(); pv.rotation.z = i * 2.094; bl.position.set(0, 13, 0); pv.add(bl); rotor.add(pv); }
+        stMesh(rotor, g.cone, m.red, 0, 0, 0.8, 1.3, 2.4, 1.3).rotation.x = Math.PI / 2; (u.rotors = u.rotors || []).push(rotor); break;
+      }
+      case 'silo': {
+        for (let i = 0; i < 3; i++) { stMesh(deco, g.cyl, m.metal, x + i * 7 - 7, y + 8, z, 3.2, 16, 3.2); stMesh(deco, g.cone, m.dark, x + i * 7 - 7, y + 17.2, z, 3.3, 2.6, 3.3); }
+        box(m.conc2, 22, 1.5, 8, 0, -0.2, 0); box(m.metal, 16, 0.6, 0.6, 0, 15.5, 0); break;
+      }
+      case 'water': {
+        [[-1.8, -1.8], [1.8, -1.8], [-1.8, 1.8], [1.8, 1.8]].forEach(([px, pz]) => box(m.metal, 0.5, 15, 0.5, px, 7.5, pz)); box(m.metal, 4.4, 0.4, 0.3, 0, 8, 1.8); box(m.metal, 4.4, 0.4, 0.3, 0, 8, -1.8);
+        stMesh(deco, g.cyl, m.white, x, y + 17, z, 4.6, 5, 4.6); stMesh(deco, g.cone, m.red, x, y + 20.8, z, 4.9, 3, 4.9); box(m.red, 9.4, 0.8, 0.3, 0, 17, 4.6 * 0); break;
+      }
+      case 'factory': {
+        found(28, 16); box(m.concrete, 26, 9, 14, 0, 4.5, 0); for (let i = 0; i < 4; i++) { const sa = box(m.roofflat, 6.4, 3, 14, -9.6 + i * 6.4, 10.4, 0); sa.scale.y = 1; }
+        [-8, 4].forEach((px, i) => { for (let s = 0; s < 4; s++) stMesh(deco, g.cyl, s % 2 ? m.stripeW : m.stripeR, x + px - 3 - i * 2, y + 20 + s * 5, z - 8, 1.7 - s * 0.1, 5, 1.7 - s * 0.1); });
+        box(m.dark, 5, 5, 0.3, 4, 2.5, 7.1); box(m.win, 20, 1.6, 0.3, -1, 6.5, 7.1); break;
+      }
+    }
+  }
+  function overpass(deco, lz) {
+    ST || initStruct(); const m = ST.m, g = ST.g, B = (mat, w, h, d, x, y, z) => stMesh(deco, g.box, mat, x, y, z, w, h, d);
+    B(m.concrete, 62, 0.9, 10, 4, 7.45, lz); B(m.conc2, 62, 0.35, 0.5, 4, 8.1, lz - 4.9); B(m.conc2, 62, 0.35, 0.5, 4, 8.1, lz + 4.9);
+    B(m.concrete, 62, 1.2, 0.35, 4, 8.5, lz - 5.05); B(m.concrete, 62, 1.2, 0.35, 4, 8.5, lz + 5.05); B(m.dark, 62, 0.2, 9.5, 4, 7.0, lz);
+    [-10.8, 12, 26.6].forEach(x => { B(m.concrete, 1.5, 7.2, 3.2, x, 3.5, lz); B(m.conc2, 2.2, 0.4, 4.2, x, 6.8, lz); });
+    [-27.5, 35.5].forEach(x => { B(m.conc2, 3.2, 9, 10, x, 3.4, lz); B(m.conc2, 8, 1.2, 10, x + (x < 0 ? -2 : 2), 0.2, lz); });
+    for (let i = -12; i <= 12; i++) { B(m.metal, 0.12, 1.0, 0.12, 4 + i * 2.5, 9.0, lz - 4.9); B(m.metal, 0.12, 1.0, 0.12, 4 + i * 2.5, 9.0, lz + 4.9); }
+    [-10, 18].forEach(x => { B(m.pole, 0.3, 4.2, 0.3, x, 9.8, lz - 4.9); B(m.sign, 0.9, 0.3, 0.9, x, 12, lz - 4.9); });
+  }
+  function addStructures(deco, u, r, k, s0, sC) {
+    ST || initStruct(); u.rotors = [];
+    const foot = [], slots = { low: 1, medium: 2, high: 3 }[settings.quality] || 2;
+    [-1, 1].forEach(side => {
+      for (let i = 0; i < slots; i++) {
+        if (r() < 0.22) continue;
+        const near = i % 2 === 0, ws = s0 + (i + 0.5 + (r() - 0.5) * 0.4) * CHUNK / slots, lz = sC - ws, roll = r();
+        let type, x, rad;
+        if (near) { x = side * (40 + r() * 8); type = roll < 0.2 ? 'house' : roll < 0.34 ? 'ware' : roll < 0.43 ? 'gas' : roll < 0.58 ? 'billboard' : roll < 0.7 ? 'apt' : roll < 0.8 ? 'pylon' : roll < 0.87 ? 'factory' : roll < 0.93 ? 'water' : 'silo'; }
+        else { x = side * (64 + r() * 24); type = roll < 0.28 ? 'tower' : roll < 0.43 ? 'tower2' : roll < 0.6 ? 'apt2' : roll < 0.74 ? 'office' : 'turbine'; }
+        if (type === 'gas' && side < 0) type = 'billboard';
+        if (type === 'billboard') x = side * (33 + r() * 3);
+        if (type === 'pylon') x = side * (36 + r() * 4);
+        rad = { house: 24, ware: 20, gas: 16, billboard: 7, apt: 10, pylon: 4, factory: 18, water: 6, silo: 14, tower: 7, tower2: 8, apt2: 11, office: 16, turbine: 5 }[type] || 10;
+        const y = hfun(x, s0 + CHUNK / 2) - 0.1, rot = 0;
+        buildStructure(deco, u, type, x, Math.max(y, hfun(x - rad * 0.5, ws), hfun(x + rad * 0.5, ws)) , lz, side, r);
+        foot.push([x, lz, rad]);
+      }
+    });
+    if (k % 7 === 3 && k % 5 !== 0) overpass(deco, sC - (s0 + 18)), foot.push([0, sC - (s0 + 18), 0]);
+    return foot;
+  }
+
   function fillChunk(ch, k) {
     const s0 = k * CHUNK, sC = s0 + CHUNK / 2, u = ch.userData;
     u.s0 = s0; u.k = k;
@@ -181,10 +321,12 @@ const World = (() => {
     const deco = u.deco; while (deco.children.length) deco.remove(deco.children[0]);
     const r = rngFor(k * 9301 + 49297);
     const perSide = { low: 2, medium: 5, high: 8 }[settings.quality] || 5;
+    const foot = addStructures(deco, u, r, k, s0, sC);
     [-1, 1].forEach(side => {
       for (let i = 0; i < perSide; i++) {
         const wx = side * ((side < 0 ? 33 : 30) + r() * (i < 2 ? 12 : 55)), ws = s0 + r() * CHUNK, y = hfun(wx, ws);
         const kind = r(), sc = 0.8 + r() * 0.9, lz = sC - ws;
+        if (foot.some(f => (wx - f[0]) * (wx - f[0]) + (lz - f[1]) * (lz - f[1]) < (f[2] + 3) * (f[2] + 3))) continue;
         if (kind > 0.9) { const rk = new THREE.Mesh(G.rock, M.rock); const s = 0.8 + r() * 1.8; rk.scale.set(s, s * 0.7, s * 0.9); rk.rotation.y = r() * 6; rk.position.set(wx, y + 0.2, lz); deco.add(rk); continue; }
         const leaf = M.leaf[Math.floor(r() * 3)];
         const t = new THREE.Mesh(G.trunk, M.trunk), l = new THREE.Mesh(kind > 0.45 ? G.pine : G.round, leaf);
@@ -385,6 +527,7 @@ const World = (() => {
       u.snw.forEach(m => { const g = snwOn ? smooth(m.userData.th, m.userData.th + 0.25, env.cover) : 0; m.visible = g > 0.01; if (m.visible) m.scale.set(m.userData.rx * g, 0.35 + 0.65 * g, m.userData.rz * g); });
     });
     M.snowp.color.setRGB(0.95, 0.97, 1).multiplyScalar(0.3 + 0.7 * dayF);
+    if (ST) { ST.facades.forEach(m => m.emissiveIntensity = env.night * 1.1); const rt = performance.now() / 1000 * 0.9; chunks.forEach(ch => { const rs = ch.userData.rotors; if (rs) rs.forEach(rt0 => { rt0.rotation.z = rt; }); }); }
     if (snowPts.visible) {
       for (let i = 0; i < 1400; i++) {
         const j = i * 3; let y = snowPos[j + 1] - 2.6 * dt, z = snowPos[j + 2] + speed * dt;

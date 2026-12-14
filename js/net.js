@@ -12,30 +12,16 @@ const Net = (() => {
   const NICK_RE = /^[A-Za-z0-9_. -]{3,16}$/;
   const normCode = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 
-  // New Supabase keys (sb_publishable_...) are not JWTs: they must go only in the apikey header. Sending one as
-  // "Authorization: Bearer" makes every call fail with 401, so the Bearer header is only added for legacy eyJ... keys.
-  const KEY = String(cfg.key || '').trim(), URL_ = String(cfg.url || '').trim().replace(/\/+$/, '').replace(/\/rest\/v1$/, '');
-  const HEAD = { apikey: KEY, 'Content-Type': 'application/json' };
-  if (/^eyJ/.test(KEY)) HEAD.Authorization = 'Bearer ' + KEY;
-  let lastErr = '';   // technical detail of the last failure, shown under the error message
-
   async function rpc(fn, args, keepalive) {
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 9000);
     try {
-      const r = await fetch(URL_ + '/rest/v1/rpc/' + fn, { method: 'POST', keepalive: !!keepalive, signal: ctl.signal, headers: HEAD, body: JSON.stringify(args) });
-      const txt = await r.text(); let j = null; try { j = JSON.parse(txt); } catch (e) { /* not json */ }
-      if (!r.ok) {
-        const code = j && j.code || '', m = j && (j.message || j.msg || j.error) || txt.slice(0, 120);
-        lastErr = 'HTTP ' + r.status + (code ? ' ' + code : '') + (m ? ': ' + m : '');
-        console.warn('[Net] ' + fn + ' failed -> ' + lastErr);
-        if (r.status === 404 || code === 'PGRST202' || code === '42883') return { ok: false, error: 'nosetup' };
-        if (r.status === 401 || r.status === 403) return { ok: false, error: 'badkey' };
-        return { ok: false, error: 'server' };
-      }
-      lastErr = '';
-      return j && typeof j === 'object' ? j : { ok: false, error: 'server' };
-    } catch (e) { lastErr = String(e && e.message || e); console.warn('[Net] ' + fn + ' network error -> ' + lastErr); return { ok: false, error: 'network' }; }
-    finally { clearTimeout(t); }
+      const r = await fetch(cfg.url.replace(/\/$/, '') + '/rest/v1/rpc/' + fn, {
+        method: 'POST', keepalive: !!keepalive, signal: ctl.signal,
+        headers: { apikey: cfg.key, Authorization: 'Bearer ' + cfg.key, 'Content-Type': 'application/json' }, body: JSON.stringify(args),
+      });
+      if (!r.ok) return { ok: false, error: 'server' };
+      const j = await r.json(); return j && typeof j === 'object' ? j : { ok: false, error: 'server' };
+    } catch (e) { return { ok: false, error: 'network' }; } finally { clearTimeout(t); }
   }
 
   // ----- local demo backend (same behaviour as the SQL functions) -----
@@ -79,7 +65,7 @@ const Net = (() => {
   }
 
   return {
-    mode: cloud ? 'cloud' : 'local', get lastError() { return lastErr; }, NICK_RE, normCode, getSession, setSession, clearSession,
+    mode: cloud ? 'cloud' : 'local', NICK_RE, normCode, getSession, setSession, clearSession,
     ping: async () => cloud ? (await rpc('leaderboard', { p_kind: 'score', p_limit: 1 })).ok : true,
     createAccount: nick => call('create_account', { p_nick: nick }),
     login: code => call('login', { p_code: code }),

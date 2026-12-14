@@ -11,6 +11,8 @@
 </head>
 <body>
   <canvas id="gl"></canvas>
+  <canvas id="speedfx"></canvas>
+  <div id="sirenFx"></div>
 
   <!-- Loading screen -->
   <div id="loading">
@@ -30,9 +32,12 @@
     <div class="chip tc" id="hClock">☀ 08:30 · Clear</div>
     <div class="chip tr"><b id="hSpeed">0</b><small id="hUnit">KM/H</small><div class="bar"><i id="hBar"></i></div></div>
     <button id="pauseBtn" class="round" aria-label="Pause">❚❚</button>
+    <div id="pursuit" class="hidden"><div class="pTitle"><b id="pTxt">PURSUIT</b><span id="pSub"></span></div><div class="pBar"><i id="pFill"></i></div></div>
     <div id="pop"></div>
     <div id="fps" class="hidden"></div>
   </div>
+
+  <div id="replayTag" class="hidden"><b>● CRASH REPLAY</b><span>tap or press any key to skip</span></div>
 
   <!-- Main menu -->
   <div id="menu" class="screen">
@@ -43,6 +48,8 @@
       <button class="btn primary" id="bPlay">Drive</button>
       <button class="btn" id="bGarage">Garage</button>
       <button class="btn" id="bBoard">Leaderboard</button>
+      <div class="tireRow"><span>Tires</span><div class="seg" id="tireSeg"><button data-tire="grip" class="on">Grip</button><button data-tire="drift">Drift</button></div></div>
+      <p class="tireHint" id="tireHint"></p>
       <button class="btn" id="bSettings">Settings</button>
       <button class="btn ghost" id="bHow">How to play</button>
       <p class="best">Best score <b id="mBest">0</b></p>
@@ -54,7 +61,9 @@
     <div class="card">
       <h2>How to play</h2>
       <ul class="how">
-        <li><b>← →</b> or <b>A D</b> steer &nbsp;·&nbsp; <b>↑ / W</b> gas &nbsp;·&nbsp; <b>↓ / S</b> brake</li>
+        <li><b>← →</b> or <b>A D</b> steer &nbsp;·&nbsp; <b>↑ / W</b> gas &nbsp;·&nbsp; <b>↓ / S</b> brake &nbsp;·&nbsp; <b>Space</b> handbrake</li>
+        <li><b>Tires</b> (main menu): <b>Grip</b> = stable, precise handling. <b>Drift</b> = the rear steps out so you can slide; tap the handbrake to kick the tail out.</li>
+        <li><b>Police pursuit:</b> sirens behind you? Keep your speed up and stay away from the cop for 30 s to escape for a big bonus. Get caught and you're busted. Driving the <b>Interceptor</b>? Chase down the marked speeders instead.</li>
         <li><b>P</b> / <b>Esc</b> pause &nbsp;·&nbsp; <b>M</b> mute &nbsp;·&nbsp; <b>C</b> change camera (chase / high / cockpit / hood)</li>
         <li>Collect <span class="coin">●</span> coins to unlock cars in the Garage.</li>
         <li>Squeeze past traffic for <b>near-miss</b> combos.</li>
@@ -74,7 +83,8 @@
         <h2 id="gName">Hatchback</h2>
         <div class="stat"><span>Speed</span><div class="bar"><i id="gSpeed"></i></div></div>
         <div class="stat"><span>Handling</span><div class="bar"><i id="gHand"></i></div></div>
-        <div id="gSwatches" class="swatches"></div>
+        <div class="gTabs" id="gTabs"><button data-tab="paint" class="on">Paint</button><button data-tab="wheels">Wheels</button><button data-tab="up">Upgrades</button></div>
+        <div id="gPane" class="gPane"></div>
         <button class="btn primary" id="gAction">Select</button>
         <button class="btn ghost" data-back>Back</button>
       </div>
@@ -182,7 +192,7 @@
 
   <!-- Game over -->
   <div id="over" class="screen hidden">
-    <div class="card"><h2 class="bad">Crashed!</h2>
+    <div class="card"><h2 class="bad" id="oTitle">Crashed!</h2>
       <div class="stats">
         <div><small>SCORE</small><strong id="oScore">0</strong></div>
         <div><small>COINS</small><strong id="oCoins">0</strong></div>
@@ -200,13 +210,14 @@
   <!-- touch controls -->
   <div id="touch" class="hidden">
     <div class="pad"><button data-k="left">◀</button><button data-k="right">▶</button></div>
-    <div class="pad"><button data-k="down">▼</button><button data-k="up">▲</button></div>
+    <div class="pad"><button data-k="hand" class="hb">HB</button><button data-k="down">▼</button><button data-k="up">▲</button></div>
   </div>
 
   <script src="js/lib/three.min.js"></script>
   <script src="js/vehicles.js"></script>
   <script src="js/world.js"></script>
   <script src="js/cockpit.js"></script>
+  <script src="js/fx.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/config.js"></script>
   <script src="js/net.js"></script>

@@ -24,6 +24,24 @@ A 3D low-poly highway driving game that runs in the browser. It uses Three.js, w
 - Touch buttons on phones and tablets
 - The original 2D top-down version is kept in `classic/`
 
+## Graphics (v3)
+
+- Redesigned low-poly player cars: **Sports GT** (Lamborghini-style wedge), **SUV** (Audi Q5/Q7-style, chrome single-frame grille), **Interceptor** (Charger-style police car with grille, push bar, POLICE decal, light bar), plus refined **Sedan** and **City Taxi**.
+- 14 traffic vehicle models: sedan, hatchback, wagon, SUV, pickup truck, van, taxi, sports car, police, ambulance, truck, tanker, container truck and bus.
+- Roadside structures: houses, apartment blocks, towers, offices, warehouses, a factory with chimneys, gas stations, billboards, pylons, wind turbines (rotating), silos, water towers and overpass bridges. Building windows light up at night.
+
+## New in v4
+
+- **Police pursuit:** now and then a cop appears behind you (siren, flashing screen edges, HUD gap meter). Keep your lead for 30 s to escape (+600 score, +30 coins); let it catch you and you're busted. In the **Interceptor** you hunt marked speeders instead: stay close behind one for 2.5 s to bust it (+500, +20 coins).
+- **Garage:** per-car **Upgrades** (engine, tires, handling - 3 levels each, paid with coins), **Paint** (swatches plus a custom colour picker) and **Wheels** (style and rim colour). Saved locally and in your online profile.
+- **Crashes:** slow motion on impact, flying debris and smoke, dented bodywork, then a short **crash replay** (skip with any key or a tap).
+- **Effects:** skid marks, tyre spray in the rain, speed lines at high speed, and light reflections on wet roads at night.
+- **New truck, tanker, container truck and bus models.**
+
+## Tires and handbrake
+
+Choose **Grip** (stable, the original handling) or **Drift** (loose rear, easy slides) with the Tires switch in the main menu. **Space** is the handbrake: it kicks the tail out and swings the car round, strongest on Drift tires. Touch screens get an HB button.
+
 ## Controls
 | Action | Keys |
 |---|---|

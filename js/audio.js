@@ -62,13 +62,24 @@ const Sound = (() => {
     s.buffer = noiseBuf; f.type = type; f.frequency.value = freq; g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     s.connect(f); f.connect(g); g.connect(dest); s.start(t, Math.random()); s.stop(t + dur);
   }
+  // police siren: one oscillator, wailing between two pitches; level 0..1 is how close/loud it is
+  let sirO = null, sirG = null;
+  function siren(level) {
+    if (!ctx) return;
+    if (!sirO) { sirO = ctx.createOscillator(); sirG = ctx.createGain(); const f = ctx.createBiquadFilter(); sirO.type = 'sawtooth'; f.type = 'lowpass'; f.frequency.value = 1800; sirG.gain.value = 0; sirO.connect(f); f.connect(sirG); sirG.connect(sfxG); sirO.start(); }
+    const t = ctx.currentTime, ph = (t % 1.6) / 1.6, w = ph < 0.5 ? ph * 2 : 2 - ph * 2;
+    sirO.frequency.setTargetAtTime(620 + 520 * w, t, 0.03); sirG.gain.setTargetAtTime(level * 0.05, t, 0.15);
+  }
   const fx = {
+    busted() { tone(880, 0.25, 'square', 0.12); tone(660, 0.25, 'square', 0.12, 0.2); tone(440, 0.5, 'square', 0.12, 0.4); },
+    escape() { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.18, 'triangle', 0.14, i * 0.08)); },
     coin() { tone(988, 0.09, 'square', 0.07); tone(1319, 0.16, 'square', 0.07, 0.07); },
     near() { tone(660, 0.1, 'triangle', 0.12); tone(990, 0.14, 'triangle', 0.1, 0.08); },
     crash() { noise(0.7, 0.9, 900); tone(120, 0.5, 'sawtooth', 0.25, 0, sfxG, 40); },
     click() { tone(520, 0.05, 'square', 0.05); },
     buy() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.15, 'triangle', 0.12, i * 0.07)); },
     thunder() { noise(2.2, 0.8, 380); noise(1.2, 0.5, 160); },
+    skid() { noise(0.16, 0.1, 1600, 'bandpass'); },
     scrape() { noise(0.12, 0.25, 4000, 'highpass'); },
   };
 
@@ -91,5 +102,5 @@ const Sound = (() => {
   function startMusic() { if (!ctx || musicOn) return; musicOn = true; nextT = ctx.currentTime + 0.1; timer = setInterval(schedule, 120); }
   function stopMusic() { musicOn = false; clearInterval(timer); }
 
-  return { init, set, vol, update, fx, startMusic, stopMusic, get ready() { return !!ctx; } };
+  return { init, set, vol, update, fx, siren, startMusic, stopMusic, get ready() { return !!ctx; } };
 })();
